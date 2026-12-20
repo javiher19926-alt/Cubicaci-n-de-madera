@@ -1,0 +1,17 @@
+{
+ "name": "Cubicación de madera · Chontal Forest",
+ "short_name": "Cubicación CF",
+ "description": "Calculadora de cubicación de madera en m³ con reporte PDF, fotos y firmas.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f4f1ea",
+ "theme_color": "#12372a",
+ "lang": "es",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
