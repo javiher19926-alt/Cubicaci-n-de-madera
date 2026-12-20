@@ -180,7 +180,7 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
  </style>
  <section class="card ev">
   <h2>Evidencia fotográfica</h2>
-  <p class="hint2">Hasta 4 fotos para el reporte. Si la foto trae ubicación GPS, las coordenadas se llenan solas; si no, escríbelas (por ejemplo desde Google Maps).</p>
+  <p class="hint2">Hasta 4 fotos para el reporte. Coordenadas en UTM WGS84 (Este, Norte) y elevación en metros. Si la foto trae ubicación GPS se llenan solas; si no, escríbelas.</p>
   <div class="photos" id="photos"></div>
   <input type="file" id="pfile" accept="image/*" multiple hidden>
   <input type="file" id="pcam" accept="image/*" capture="environment" hidden>
@@ -371,12 +371,12 @@ function buildReport(jsPDF,R,logo){
  const obsTxt=(R.obs||'Sin observaciones.').trim();
  let obsL=doc.splitTextToSize(obsTxt,CW);if(obsL.length>5){obsL=obsL.slice(0,5);obsL[4]=obsL[4].replace(/\s*\S*$/,'')+'…'}
  font('italic',7);
- const nota=doc.splitTextToSize('Método: volumen = largo × ancho × grosor × cantidad de piezas, en metros cúbicos. Equivalencias: 1 pulgada = 0.0254 m; 1 pie = 0.3048 m; 1 vara = 0.8359 m.',CW);
+ const nota=doc.splitTextToSize('Método: volumen = largo × ancho × grosor × cantidad de piezas, en metros cúbicos. Equivalencias: 1 pulgada = 0.0254 m; 1 pie = 0.3048 m; 1 vara = 0.8359 m. Coordenadas en UTM, datum WGS84; elevación en metros sobre el nivel del mar.',CW);
  const ph=(R.photos||[]).filter(f=>f&&f.src).slice(0,4);
  const SIGTOP=H-14-30;
  const Hsum=5.5+16+4,Hobs=5.5+obsL.length*3.7+1.5+nota.length*3.1+3;
  let imgH=30;
- const Hph=()=>ph.length?5.5+imgH+10.5+3:0;
+ const Hph=()=>ph.length?5.5+imgH+14+3:0;
  const n=R.items.length;
  const opts=[[6.2,1,8.5],[5.2,1,8],[4.4,1,7.2],[5.2,2,7.6],[4.4,2,7],[3.7,2,6.4],[3.2,2,5.8]];
  let pick=null;
@@ -446,10 +446,11 @@ function buildReport(jsPDF,R,logo){
    col(LINE,'d');doc.setLineWidth(0.25);doc.rect(x,y,pw,imgH,'S');
    font('bold',7.2);col(INK);doc.text(fit(`Foto ${i+1}${f.cap?' · '+f.cap:''}`,pw),x,y+imgH+3.6);
    font('normal',6.6);
-   const la=parseFloat(f.lat),lo=parseFloat(f.lon);
-   if(isFinite(la)&&isFinite(lo)){col(LEAF);doc.textWithLink(`${la.toFixed(6)}, ${lo.toFixed(6)}`,x,y+imgH+6.9,{url:`https://www.google.com/maps?q=${la},${lo}`})}
+   const la=parseFloat(f.lat),lo=parseFloat(f.lon),hasU=f.E&&f.N;
+   if(hasU){const t=`E ${f.E}   N ${f.N}`;if(isFinite(la)&&isFinite(lo)){col(LEAF);doc.textWithLink(fit(t,pw),x,y+imgH+6.9,{url:`https://www.google.com/maps?q=${la},${lo}`})}else{col(INK);doc.text(fit(t,pw),x,y+imgH+6.9)}}
    else{col(MUTED);doc.text('Coordenadas no indicadas',x,y+imgH+6.9)}
-   col(MUTED);doc.text(fit(f.dt?`Tomada: ${f.dt}`:'Fecha de toma no disponible',pw),x,y+imgH+10);
+   col(MUTED);doc.text(fit(`${hasU?'UTM '+(f.zone||'')+' WGS84 · ':''}${f.alt!==''&&f.alt!=null?'Elev. '+f.alt+' msnm':'Elev. no indicada'}`,pw),x,y+imgH+10.1);
+   doc.text(fit(f.dt?`Tomada: ${f.dt}`:'Fecha de toma no disponible',pw),x,y+imgH+13.3);
   });
  }
 
@@ -473,6 +474,23 @@ function buildReport(jsPDF,R,logo){
  return doc;
 }
 /*PDFGEN-END*/
+/* ---- UTM WGS84 ---- */
+const UA=6378137,UF=1/298.257223563,UK=.9996,UE2=UF*(2-UF),UEP=UE2/(1-UE2);
+function toUTM(lat,lon){const z=Math.floor((lon+180)/6)+1,l0=((z-1)*6-177)*Math.PI/180,p=lat*Math.PI/180,l=lon*Math.PI/180,sp=Math.sin(p),cp=Math.cos(p),tp=Math.tan(p),n=UA/Math.sqrt(1-UE2*sp*sp),T=tp*tp,C=UEP*cp*cp,A=cp*(l-l0),e2=UE2,
+ M=UA*((1-e2/4-3*e2*e2/64-5*e2**3/256)*p-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+ const E=UK*n*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*UEP)*A**5/120)+5e5;
+ let N=UK*(M+n*tp*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*UEP)*A**6/720));if(lat<0)N+=1e7;
+ return{zone:z+(lat>=0?'N':'S'),E:String(Math.round(E)),N:String(Math.round(N))}}
+function fromUTM(zs,E,N){const m=String(zs||'').trim().toUpperCase().match(/^(\d{1,2})\s*([NS]?)$/);E=parseFloat(E);N=parseFloat(N);if(!m||!isFinite(E)||!isFinite(N)||+m[1]<1||+m[1]>60)return null;
+ const z=+m[1],e2=UE2,e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2)),x=E-5e5,y=m[2]==='S'?N-1e7:N,mu=y/UK/(UA*(1-e2/4-3*e2*e2/64-5*e2**3/256)),
+ p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu),
+ s1=Math.sin(p1),c1=Math.cos(p1),t1=Math.tan(p1),n1=UA/Math.sqrt(1-e2*s1*s1),T1=t1*t1,C1=UEP*c1*c1,R1=UA*(1-e2)/(1-e2*s1*s1)**1.5,D=x/(n1*UK);
+ const lat=p1-(n1*t1/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*UEP)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*UEP-3*C1*C1)*D**6/720);
+ const lon=((z-1)*6-177)*Math.PI/180+(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*UEP+24*T1*T1)*D**5/120)/c1;
+ return{lat:(lat*180/Math.PI).toFixed(6),lon:(lon*180/Math.PI).toFixed(6)}}
+function setLL(f,lat,lon,alt){f.lat=(+lat).toFixed(6);f.lon=(+lon).toFixed(6);Object.assign(f,toUTM(+lat,+lon));if(alt!=null&&isFinite(alt))f.alt=String(Math.round(alt))}
+function fixUTM(f){if(f.lat&&f.lon&&!f.E){const la=parseFloat(f.lat),lo=parseFloat(f.lon);if(isFinite(la)&&isFinite(lo))Object.assign(f,toUTM(la,lo))}}
+
 /* ---- fotos ---- */
 function exif(buf){
  try{
@@ -487,7 +505,8 @@ function exif(buf){
     let gp=0,ex=0,r={};
     ifd(g32(t+4),(tag,ty,c,p)=>{if(tag===0x8825)gp=g32(p);if(tag===0x8769)ex=g32(p);if(tag===0x0132)r.dt=str(c,p)});
     if(ex)ifd(ex,(tag,ty,c,p)=>{if(tag===0x9003)r.dt=str(c,p)});
-    if(gp){let la,lo,lr='N',lor='E';ifd(gp,(tag,ty,c,p)=>{if(tag===1)lr=String.fromCharCode(v.getUint8(p));if(tag===3)lor=String.fromCharCode(v.getUint8(p));if(tag===2||tag===4){const a=g32(p),d=rat(a)+rat(a+8)/60+rat(a+16)/3600;tag===2?la=d:lo=d}});
+    if(gp){let la,lo,lr='N',lor='E';ifd(gp,(tag,ty,c,p)=>{if(tag===1)lr=String.fromCharCode(v.getUint8(p));if(tag===3)lor=String.fromCharCode(v.getUint8(p));if(tag===5)r.altRef=v.getUint8(p);if(tag===6)r.alt=rat(g32(p));if(tag===2||tag===4){const a=g32(p),d=rat(a)+rat(a+8)/60+rat(a+16)/3600;tag===2?la=d:lo=d}});
+     if(r.alt!=null){r.alt=Math.round(r.altRef===1?-r.alt:r.alt)}
      if(la!=null&&lo!=null&&(la||lo)){r.lat=(lr==='S'?-la:la).toFixed(6);r.lon=(lor==='W'?-lo:lo).toFixed(6)}}
     if(r.dt){const m=r.dt.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);if(m)r.dt=`${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`}
     return r;
@@ -503,10 +522,11 @@ function shrink(file){
   im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u});
 }
 function renderPhotos(){
- const P=S.photos;
+ const P=S.photos;P.forEach(fixUTM);
  $('photos').innerHTML=P.map((f,i)=>`<div class="ph"><div class="im"><img src="${f.src}" alt="Foto ${i+1}"><button class="rm" data-rm="${i}" aria-label="Quitar foto ${i+1}">×</button></div><div class="f">
   <input data-k="cap" data-i="${i}" type="text" placeholder="Descripción de la foto ${i+1}" value="${esc(f.cap||'')}">
-  <div class="ll"><input data-k="lat" data-i="${i}" type="text" inputmode="decimal" placeholder="Latitud" value="${esc(f.lat||'')}"><input data-k="lon" data-i="${i}" type="text" inputmode="decimal" placeholder="Longitud" value="${esc(f.lon||'')}"></div>
+  <div class="ll"><label>Zona UTM<input data-k="zone" data-i="${i}" type="text" placeholder="16N" value="${esc(f.zone||'')}"></label><label>Elevación (m)<input data-k="alt" data-i="${i}" type="text" inputmode="decimal" placeholder="msnm" value="${esc(f.alt||'')}"></label></div>
+  <div class="ll"><label>Este (E)<input data-k="E" data-i="${i}" type="text" inputmode="decimal" placeholder="Ej. 712345" value="${esc(f.E||'')}"></label><label>Norte (N)<input data-k="N" data-i="${i}" type="text" inputmode="decimal" placeholder="Ej. 1547890" value="${esc(f.N||'')}"></label></div>
   ${'geolocation' in navigator?`<button type="button" class="geo" data-geo="${i}">📍 Usar mi ubicación actual</button>`:''}${f.gps?'<div class="gps">Coordenadas tomadas de la foto</div>':''}<div class="dt">${f.dt?'Tomada: '+esc(f.dt):'Sin fecha de toma en la foto'}</div></div></div>`).join('')+(P.length<4?`<div class="addph"><b>Agregar foto (${P.length}/4)</b><div class="pbtns"><button type="button" id="bcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Tomar foto</button><button type="button" id="bfile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Cargar archivo</button></div></div>`:'');
 }
 $('photos').addEventListener('click',e=>{
@@ -514,17 +534,18 @@ $('photos').addEventListener('click',e=>{
  if(e.target.closest('#bfile'))$('pfile').click();
  const r=e.target.closest('[data-rm]');if(r){S.photos.splice(+r.dataset.rm,1);renderPhotos();save();snap()}
  const gb=e.target.closest('[data-geo]');if(gb){const i=+gb.dataset.geo;gb.textContent='Obteniendo ubicación…';gb.disabled=true;
-  navigator.geolocation.getCurrentPosition(p=>{S.photos[i].lat=p.coords.latitude.toFixed(6);S.photos[i].lon=p.coords.longitude.toFixed(6);S.photos[i].gps=false;renderPhotos();save();toast(`Ubicación lista (±${Math.round(p.coords.accuracy)} m)`)},
+  navigator.geolocation.getCurrentPosition(p=>{setLL(S.photos[i],p.coords.latitude,p.coords.longitude,p.coords.altitude);S.photos[i].gps=false;renderPhotos();save();toast(`Ubicación lista (±${Math.round(p.coords.accuracy)} m)`)},
    er=>{gb.disabled=false;gb.textContent='📍 Usar mi ubicación actual';toast(er.code===1?'Permite el acceso a la ubicación':'No se pudo obtener la ubicación')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
 });
-$('photos').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){S.photos[+t.dataset.i][t.dataset.k]=t.value;save();snap()}});
+$('photos').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){const f=S.photos[+t.dataset.i];f[t.dataset.k]=t.value.trim();if(/^(zone|E|N)$/.test(t.dataset.k)){const ll=fromUTM(f.zone,f.E,f.N);f.lat=ll?ll.lat:'';f.lon=ll?ll.lon:''}save();snap()}});
 const onPick=async e=>{
  const fs=[...e.target.files].slice(0,4-S.photos.length);e.target.value='';
  for(const f of fs){
   try{const meta=exif(await f.arrayBuffer()),img=await shrink(f);
    const now=new Date(),pd=x=>String(x).padStart(2,'0');
-   S.photos.push({...img,cap:'',lat:meta.lat||'',lon:meta.lon||'',gps:!!meta.lat,dt:meta.dt||(e.target.id==='pcam'?`${pd(now.getDate())}/${pd(now.getMonth()+1)}/${now.getFullYear()} ${pd(now.getHours())}:${pd(now.getMinutes())}`:'')});
-   if(!meta.lat&&e.target.id==='pcam'&&'geolocation' in navigator){const k=S.photos.length-1;navigator.geolocation.getCurrentPosition(p=>{if(!S.photos[k])return;S.photos[k].lat=p.coords.latitude.toFixed(6);S.photos[k].lon=p.coords.longitude.toFixed(6);renderPhotos();save();toast('Coordenadas del sitio agregadas')},()=>{},{enableHighAccuracy:true,timeout:20000})}
+   S.photos.push({...img,cap:'',lat:meta.lat||'',lon:meta.lon||'',alt:meta.alt!=null?String(meta.alt):'',gps:!!meta.lat,dt:meta.dt||(e.target.id==='pcam'?`${pd(now.getDate())}/${pd(now.getMonth()+1)}/${now.getFullYear()} ${pd(now.getHours())}:${pd(now.getMinutes())}`:'')});
+   if(!meta.lat&&e.target.id==='pcam'&&'geolocation' in navigator){const k=S.photos.length-1;navigator.geolocation.getCurrentPosition(p=>{if(!S.photos[k])return;setLL(S.photos[k],p.coords.latitude,p.coords.longitude,p.coords.altitude);renderPhotos();save();toast('Coordenadas del sitio agregadas')},()=>{},{enableHighAccuracy:true,timeout:20000})}
+   fixUTM(S.photos[S.photos.length-1]);
   }catch(err){toast('No se pudo leer una foto')}
  }
  renderPhotos();save();snap();
