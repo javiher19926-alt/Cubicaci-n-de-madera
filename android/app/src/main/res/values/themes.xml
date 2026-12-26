@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Chontal" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#12372A</item>
+        <item name="colorPrimaryDark">#12372A</item>
+        <item name="colorAccent">#C8873A</item>
+        <item name="android:windowBackground">#12372A</item>
+        <item name="android:statusBarColor">#12372A</item>
+        <item name="android:navigationBarColor">#12372A</item>
+    </style>
+</resources>

@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cubicación CF">
-<meta name="description" content="Calculadora corporativa para cubicar madera en metros cúbicos multiplicando largo por ancho por grosor. Se agregan piezas a una lista, se ve el total en m³, el valor por metro cúbico y se copia un reporte para WhatsApp o se genera un reporte formal en PDF con logo, tabla de piezas, resumen y firmas. Incluye un convertidor de largo, área y volumen (varas, metros, pies, pulgadas, manzanas, hectáreas, pies tablares) y una tabla de equivalencias. Diseño verde bosque con detalles color madera.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<meta name="description" content="Calculadora corporativa para cubicar madera en metros cúbicos multiplicando largo por ancho por grosor. Se agregan piezas a una lista, se ve el total en m³ y se copia un reporte para WhatsApp o se genera un reporte formal en PDF con logo, tabla de piezas, resumen y firmas. Incluye un convertidor de largo, área y volumen (varas, metros, pies, pulgadas, manzanas, hectáreas, pies tablares) y una tabla de equivalencias. Diseño verde bosque con detalles color madera.">
 <style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0e1a14);--ink:light-dark(#14231b,#e9efe9);--muted:light-dark(#5b6b61,#9fb1a5);--card:light-dark(#fff,#16261d);--line:light-dark(#dcd6c8,#2a3d31);--forest:#12372a;--leaf:#2f7d4f;--wood:#c8873a;--wood2:light-dark(#9a5f1f,#e0a35c)}
+@supports not (color:light-dark(#fff,#000)){:root{color-scheme:light;--bg:#f4f1ea;--ink:#14231b;--muted:#5b6b61;--card:#fff;--line:#dcd6c8;--wood2:#9a5f1f}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -78,11 +78,10 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
   .total{background:var(--forest);color:#fff;border:0}
   .total .big{font-size:clamp(44px,10vw,60px);font-weight:800;line-height:1}
   .total .big span{font-size:22px;font-weight:600;color:#b9d3c1}
-  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  .kpis{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
   .kpis div{background:#ffffff14;border-radius:10px;padding:10px}
   .kpis small{display:block;color:#b9d3c1;font-size:13px}
   .kpis b{font-size:20px}
-  .price{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}
   .total input,.total select{background:#ffffff14;border-color:#ffffff30;color:#fff}
   .total option{color:#000}
   .total label{color:#b9d3c1;margin-top:14px}
@@ -96,12 +95,6 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
    <div class="big" id="tot">0.000 <span>m³</span></div>
    <div class="kpis">
     <div><small>Piezas</small><b id="cnt">0</b></div>
-    <div><small>Valor estimado</small><b id="val">—</b></div>
-   </div>
-   <label>Precio por m³</label>
-   <div class="price">
-    <select id="cur"><option>US$</option><option>C$</option></select>
-    <input id="price" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00">
    </div>
    <label>Cliente, proyecto o lote</label>
    <input id="proj" type="text" placeholder="Ej. Cliente, finca o lote">
@@ -161,22 +154,7 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
  .pbtns button:first-child{background:var(--forest);border-color:var(--forest);color:#fff}
  .pbtns svg{width:26px;height:26px}
  .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
- .sig{display:block;width:100%;aspect-ratio:2/1;height:auto;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
- .sgb{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
- .sgb small{color:var(--muted);font-size:13px}
- .sgb button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600}
  .rh{font-size:15px;margin:0 0 8px;color:var(--wood2)}
- .sgb .big{background:var(--forest);border-color:var(--forest);color:#fff}
- .sgb span{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
- .mod{position:fixed;inset:0;z-index:50;background:#0b1510d9;display:grid;place-items:start center;padding:12px;overflow:auto;overscroll-behavior:contain}
- .mbox{background:var(--card);color:var(--ink);border-radius:16px;padding:16px;width:min(760px,100%);max-height:100%;overflow:auto}
- .mbox h3{margin:0 0 4px;font-size:20px}
- .mbox .mh{margin:6px 0 0;font-size:13px;color:var(--muted);text-align:center}
- .mbox .sig{border:2px solid var(--wood)}
- .mbtn{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:12px}
- .mbtn button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:50px;font-weight:700;cursor:pointer;font-size:16px}
- .mbtn .pri{background:var(--forest);border-color:var(--forest);color:#fff}
- #mstep{font-size:13px;color:var(--wood2);font-weight:600;margin:0 0 10px}
  </style>
  <section class="card ev">
   <h2>Evidencia fotográfica</h2>
@@ -187,13 +165,20 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
  </section>
 
  <section class="card sg">
-  <h2>Firmas</h2>
+  <h2>Entrega y recepción</h2>
+  <p class="hint2">Escribe los nombres y cargos. La firma se hace a mano en el PDF impreso.</p>
   <div class="sgrid">
-   <div><h3 class="rh">Elaborado por</h3><label>Firma</label><canvas class="sig" id="sigE"></canvas>
-    <div class="sgb"><small id="nE">Escribe tu nombre en “Elaborado por”</small><span><button type="button" class="big" data-big="sigE">Firmar en grande</button> <button type="button" data-clr="sigE">Borrar</button></span></div></div>
-   <div class="rbox"><h3 class="rh">Recibe la madera en campo</h3><div class="row"><label>Nombre<input id="recv" type="text" placeholder="Nombre completo"></label><label>Cargo<input id="rcargo" type="text" placeholder="Ej. Encargado de plantel"></label></div><label style="margin-top:10px">Firma</label><canvas class="sig" id="sigR"></canvas>
-    <div class="sgb"><small id="nR">Firma de quien recibe</small><span><button type="button" class="big" data-big="sigR">Firmar en grande</button> <button type="button" data-clr="sigR">Borrar</button></span></div></div>
+   <div><h3 class="rh">Entrega por parte de CHONTAL FOREST</h3><div class="row"><label>Nombre<input id="ent" type="text" placeholder="Nombre completo"></label><label>Cargo<input id="ecargo" type="text" placeholder="Ej. Supervisor de campo"></label></div></div>
+   <div><h3 class="rh">Recibe por parte de DMSA</h3><div class="row"><label>Nombre<input id="recv" type="text" placeholder="Nombre completo"></label><label>Cargo<input id="rcargo" type="text" placeholder="Ej. Encargado de plantel"></label></div></div>
   </div>
+ </section>
+
+ <section class="card sg" id="resp">
+  <h2>Respaldo de datos</h2>
+  <p class="hint2">Guarda en un archivo las piezas, fotos y nombres, para pasarlos a otro teléfono o a la app. No borra nada.</p>
+  <div class="acts"><button type="button" id="bsave">Guardar respaldo</button><button type="button" id="bload">Cargar respaldo</button></div>
+  <input type="file" id="bfilein" accept="*/*" hidden>
+  <div id="bask" hidden style="margin-top:12px"><p class="hint2" id="bmsg" style="margin:0 0 8px"></p><div class="acts"><button type="button" class="pri" id="byes">Reemplazar</button><button type="button" id="bno">Dejar lo que tengo</button></div></div>
  </section>
 
  <style>
@@ -233,17 +218,10 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
   <p class="note">Vara nicaragüense = 0.8359 m. Manzana = 10,000 varas² ≈ 6,987 m² ≈ 0.70 ha. Los valores están redondeados.</p>
  </section>
 </main>
-<div class="mod" id="mod" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox">
- <h3 id="mt">Firma</h3><p id="mstep"></p>
- <canvas class="sig" id="msig"></canvas>
- <p class="mh">Firme con el dedo dentro del recuadro</p>
- <div class="row" id="mrl" hidden style="margin-top:10px"><label>Nombre<input id="mrecv" type="text" placeholder="Nombre completo"></label><label>Cargo<input id="mcargo" type="text" placeholder="Ej. Encargado de plantel"></label></div>
- <div class="mbtn"><button type="button" id="mclr">Borrar</button><button type="button" id="mskip">Omitir</button><button type="button" class="pri" id="mok">Guardar firma</button></div>
-</div></div>
 <div class="toast" id="toast"></div>
 <div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:40;background:#12372a;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px #0005"><span style="flex:1">Instala la calculadora en tu teléfono</span><button id="instb" style="border:0;background:#f4f1ea;color:#12372a;font-weight:800;border-radius:10px;padding:10px 14px;min-height:44px">Instalar</button><button id="instx" aria-label="Cerrar" style="border:0;background:none;color:#fff;font-size:22px;width:40px;height:44px">×</button></div>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!window.ChontalAndroid)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('inst').hidden=false});
 document.getElementById('instb').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;document.getElementById('inst').hidden=true};
 document.getElementById('instx').onclick=()=>document.getElementById('inst').hidden=true;
@@ -254,9 +232,10 @@ addEventListener('appinstalled',()=>document.getElementById('inst').hidden=true)
 {
 const $=i=>document.getElementById(i);
 const U={m:1,cm:.01,in:.0254,ft:.3048,vara:.8359},T={m:'m',cm:'cm',in:'"',ft:'pies',vara:'varas'};
-const def={lu:'m',au:'in',gu:'in',cur:'US$',price:'',proj:'',elab:'',obs:'',recv:'',rcargo:'',rep:null,items:[],photos:[],sigE:'',sigR:''};
+const def={lu:'m',au:'in',gu:'in',proj:'',elab:'',obs:'',ent:'',ecargo:'',recv:'',rcargo:'',rep:null,items:[],photos:[]};
 let S=Object.assign({},def);
-const save=()=>{try{localStorage.setItem('cf-cub2',JSON.stringify(S))}catch(e){}};
+let full=false;
+const save=()=>{try{localStorage.setItem('cf-cub2',JSON.stringify(S));full=false}catch(e){if(!full){full=true;toast('Sin espacio para guardar: quita una foto o guarda un respaldo')}}};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
 const f3=n=>n.toLocaleString('es-NI',{minimumFractionDigits:3,maximumFractionDigits:3});
 const f2=n=>n.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -274,15 +253,13 @@ function renderList(){
  $('tbl').innerHTML=L.length?`<table><thead><tr><th>#</th><th>Largo × ancho × grosor</th><th class="n">Cant.</th><th class="n">m³</th><th></th></tr></thead><tbody>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.d)}</td><td class="n">${r.n}</td><td class="n">${f3(r.v)}</td><td><button class="x" data-i="${i}" aria-label="Quitar fila ${i+1}">×</button></td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>Total</td><td class="n">${cnt}</td><td class="n">${f3(tot)}</td><td></td></tr></tfoot></table>`:'<div class="empty">Aún no hay piezas. Ingresa las medidas y toca “Agregar”.</div>';
  $('tot').innerHTML=`${f3(tot)} <span>m³</span>`;
  $('cnt').textContent=cnt;
- const p=num(S.price);
- $('val').textContent=p?`${S.cur} ${f2(tot*p)}`:'—';
  save();snap();
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 
 ['l','a','g','n'].forEach(i=>$(i).addEventListener('input',()=>{preview();snap()}));
 ['lu','au','gu'].forEach(i=>$(i).addEventListener('change',e=>{S[i]=e.target.value;preview();save();snap()}));
-['cur','price','proj','elab','obs','recv','rcargo'].forEach(i=>$(i).addEventListener('input',e=>{S[i]=e.target.value;renderList()}));
+['proj','elab','obs','ent','ecargo','recv','rcargo'].forEach(i=>$(i).addEventListener('input',e=>{S[i]=e.target.value;renderList()}));
 $('add').addEventListener('click',()=>{
  const c=calc();if(!c){toast('Faltan medidas');return}
  S.items.push(c);$('l').value='';$('n').value=1;preview();renderList();toast(`Agregado: ${f3(c.v)} m³`);$('l').focus();
@@ -297,12 +274,12 @@ $('clear').addEventListener('click',e=>{
 });
 $('copy').addEventListener('click',async()=>{
  const L=S.items;if(!L.length){toast('No hay piezas que copiar');return}
- const tot=L.reduce((s,r)=>s+r.v,0),cnt=L.reduce((s,r)=>s+r.n,0),p=num(S.price);
+ const tot=L.reduce((s,r)=>s+r.v,0),cnt=L.reduce((s,r)=>s+r.n,0);
  const fecha=new Date().toLocaleDateString('es-NI',{day:'2-digit',month:'long',year:'numeric'});
  let t=`*CHONTAL FOREST*\nSu mejor opción para gestionar el medio\nCubicación de madera\nFecha: ${fecha}`+(S.proj?`\nReferencia: ${S.proj}`:'')+'\n\n';
  t+=L.map((r,i)=>`${i+1}. ${r.d}${r.n>1?` (×${r.n})`:''} = ${f3(r.v)} m³`).join('\n');
- t+=`\n\nPiezas: ${cnt}\n*TOTAL: ${f3(tot)} m³*`+(p?`\nValor: ${S.cur} ${f2(tot*p)} (a ${S.cur} ${f2(p)}/m³)`:'');
- try{await navigator.clipboard.writeText(t);toast('Reporte copiado, pégalo en WhatsApp')}catch(e){toast('No se pudo copiar')}
+ t+=`\n\nPiezas: ${cnt}\n*TOTAL: ${f3(tot)} m³*`;
+ try{await navigator.clipboard.writeText(t);toast('Reporte copiado, pégalo en WhatsApp')}catch(e){if(window.ChontalAndroid)ChontalAndroid.shareText(t);else toast('No se pudo copiar')}
 });
 
 const V=.8359;
@@ -373,7 +350,7 @@ function buildReport(jsPDF,R,logo){
  font('italic',7);
  const nota=doc.splitTextToSize('Método: volumen = largo × ancho × grosor × cantidad de piezas, en metros cúbicos. Equivalencias: 1 pulgada = 0.0254 m; 1 pie = 0.3048 m; 1 vara = 0.8359 m. Coordenadas en UTM, datum WGS84; elevación en metros sobre el nivel del mar.',CW);
  const ph=(R.photos||[]).filter(f=>f&&f.src).slice(0,4);
- const SIGTOP=H-14-30;
+ const SIGTOP=H-14-35;
  const Hsum=5.5+16+4,Hobs=5.5+obsL.length*3.7+1.5+nota.length*3.1+3;
  let imgH=30;
  const Hph=()=>ph.length?5.5+imgH+14+3:0;
@@ -416,8 +393,8 @@ function buildReport(jsPDF,R,logo){
 
  // Resumen
  y=sect('2. Resumen del día',y);
- const bw=(CW-8)/3;
- [['Piezas cubicadas',String(R.piezas),'unidades',false],['Volumen total',f3(R.total),'m³',true],['Valor estimado',R.precio?`${R.cur} ${f2(R.total*R.precio)}`:'—',R.precio?`a ${R.cur} ${f2(R.precio)} por m³`:'Precio no indicado',false]].forEach(([k,v,s,hi],i)=>{
+ const bw=(CW-4)/2;
+ [['Piezas cubicadas',String(R.piezas),'unidades',false],['Volumen total',f3(R.total),'m³',true]].forEach(([k,v,s,hi],i)=>{
   const x=M+i*(bw+4);
   if(hi){col(FOREST,'f');doc.roundedRect(x,y,bw,16,1.5,1.5,'F')}else{col(LINE,'d');doc.setLineWidth(0.3);doc.roundedRect(x,y,bw,16,1.5,1.5,'S')}
   font('normal',6.8);col(hi?[200,222,208]:MUTED);doc.text(k.toUpperCase(),x+4,y+4.8);
@@ -454,15 +431,16 @@ function buildReport(jsPDF,R,logo){
   });
  }
 
- // Firmas (2)
- const sw=72,sy=SIGTOP;
- [['Elaborado por',R.elab,R.sigE,''],['Recibe la madera en campo',R.recv,R.sigR,R.rcargo]].forEach(([k,nm,sg,cg],i)=>{
-  const x=i?W-M-6-sw:M+6;
-  if(sg){try{const p=doc.getImageProperties(sg),r=Math.min((sw-6)/p.width,14/p.height),iw=p.width*r,ih=p.height*r;doc.addImage(sg,'PNG',x+(sw-iw)/2,sy+15-ih,iw,ih)}catch(e){}}
-  col(INK,'d');doc.setLineWidth(0.3);doc.line(x,sy+16,x+sw,sy+16);
-  font('bold',8.5);col(INK);doc.text(k,x+sw/2,sy+20,{align:'center'});
-  font('normal',7.8);col(MUTED);doc.text(nm?fit(nm,sw):(i?'Nombre, cargo y firma':'Nombre y firma'),x+sw/2,sy+23.5,{align:'center'});
-  if(cg){font('italic',7.5);doc.text(fit(cg,sw),x+sw/2,sy+27,{align:'center'})}
+ // Entrega y recepción: la firma se hace a mano en el impreso
+ const sw=82,sy=SIGTOP;
+ [['Entrega por parte de CHONTAL FOREST',R.ent,R.ecargo],['Recibe por parte de DMSA',R.recv,R.rcargo]].forEach(([k,nm,cg],i)=>{
+  const x=i?W-M-sw:M;
+  font('bold',9);col(FOREST);doc.text(k,x,sy+3);
+  [['Firma','',21],['Nombre',nm,28],['Cargo',cg,34]].forEach(([lb,v,dy])=>{
+   font('normal',8);col(MUTED);doc.text(lb+':',x,sy+dy);
+   col(INK,'d');doc.setLineWidth(0.3);doc.line(x+14,sy+dy+0.9,x+sw,sy+dy+0.9);
+   if(v){font('bold',8.5);col(INK);doc.text(fit(v,sw-16),x+15,sy+dy)}
+  });
  });
 
  // Pie
@@ -553,44 +531,27 @@ const onPick=async e=>{
 };
 $('pfile').addEventListener('change',onPick);$('pcam').addEventListener('change',onPick);
 
-/* ---- firmas ---- */
-const SW={};
-function sigSize(id){const c=$(id),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;SW[id]=Math.round(r.width);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1a3fb0'}
-function sigDraw(id){sigSize(id);const s=S[id];if(!s)return;const c=$(id),im=new Image();im.onload=()=>{const r=c.getBoundingClientRect(),k=Math.min(r.width/im.width,r.height/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(r.width-w)/2,(r.height-h)/2,w,h)};im.src=s}
-const mdirty={v:false};let drawing=false;
-['sigE','sigR','msig'].forEach(id=>{
- const c=$(id);let on=false,dirty=false,lx=0,ly=0;
- const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- ['touchstart','touchmove'].forEach(t=>c.addEventListener(t,e=>e.preventDefault(),{passive:false}));
- c.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(c.width===300&&c.height===150)sigSize(id);on=true;drawing=true;try{c.setPointerCapture(e.pointerId)}catch(_){};[lx,ly]=pt(e);const x=c.getContext('2d');x.beginPath();x.arc(lx,ly,1.1,0,7);x.fillStyle='#1a3fb0';x.fill();dirty=true});
- c.addEventListener('pointermove',e=>{if(!on)return;const[x2,y2]=pt(e),x=c.getContext('2d');x.beginPath();x.moveTo(lx,ly);x.lineTo(x2,y2);x.stroke();lx=x2;ly=y2;dirty=true});
- const end=()=>{if(!on)return;on=false;drawing=false;if(!dirty)return;if(id==='msig'){mdirty.v=true;return}S[id]=c.toDataURL('image/png');save();snap()};
- c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+/* ---- respaldo ---- */
+let pend=null;
+const applyBackup=d=>{S=Object.assign({},def,d);fill();save();toast(`Respaldo cargado: ${S.items.length} filas`)};
+const askHide=()=>{pend=null;$('bask').hidden=true};
+$('bsave').addEventListener('click',()=>{
+ const {sigE,sigR,cur,price,...d}=S,b=new Blob([JSON.stringify({app:'cf-cubicacion',v:1,S:d})],{type:'application/json'}),t=new Date(),p2=x=>String(x).padStart(2,'0');
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Respaldo cubicacion ${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())} ${p2(t.getHours())}${p2(t.getMinutes())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 });
-document.querySelector('.sg').addEventListener('click',e=>{const b=e.target.closest('[data-clr]');if(b){S[b.dataset.clr]='';sigSize(b.dataset.clr);save();snap()}
- const g=e.target.closest('[data-big]');if(g)signFlow([g.dataset.big])});
-const TIT={sigE:'Firma de quien elabora',sigR:'Recibe la madera en campo'};
-function signOne(id,step){
- return new Promise(done=>{
-  $('mt').textContent=TIT[id];$('mstep').textContent=step;
-  $('mrl').hidden=id!=='sigR';$('mrecv').value=S.recv;$('mcargo').value=S.rcargo;
-  $('mod').hidden=false;document.body.style.overflow='hidden';
-  mdirty.v=false;requestAnimationFrame(()=>{sigSize('msig');if(S[id]){const im=new Image(),c=$('msig');im.onload=()=>{const r=c.getBoundingClientRect(),k=Math.min(r.width/im.width,r.height/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(r.width-w)/2,(r.height-h)/2,w,h)};im.src=S[id]}});
-  const fin=ok=>{
-   if(ok){if(mdirty.v)S[id]=$('msig').toDataURL('image/png');if(id==='sigR'){S.recv=$('mrecv').value;$('recv').value=S.recv;S.rcargo=$('mcargo').value;$('rcargo').value=S.rcargo;nR()}save();snap();sigDraw(id)}
-   $('mod').hidden=true;document.body.style.overflow='';$('mok').onclick=$('mskip').onclick=null;done(ok);
-  };
-  $('mok').onclick=()=>{if(!mdirty.v&&!S[id]){toast('Firme dentro del recuadro o toque Omitir');return}fin(true)};
-  $('mskip').onclick=()=>fin(false);
- });
-}
-$('mclr').addEventListener('click',()=>{sigSize('msig');mdirty.v=false});
-async function signFlow(ids){for(let i=0;i<ids.length;i++)await signOne(ids[i],ids.length>1?`Paso ${i+1} de ${ids.length}`:'')}
-const nE=()=>{$('nE').textContent=S.elab.trim()||'Escribe tu nombre en “Elaborado por”'};
-$('elab').addEventListener('input',nE);
-function nR(){const t=[S.recv.trim(),S.rcargo.trim()].filter(Boolean).join(' · ');$('nR').textContent=t||'Firma de quien recibe'}
-$('recv').addEventListener('input',nR);$('rcargo').addEventListener('input',nR);
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(drawing)return;['sigE','sigR'].forEach(id=>{const w=Math.round($(id).getBoundingClientRect().width);if(w&&w!==SW[id])sigDraw(id)})},250)});
+$('bload').addEventListener('click',()=>$('bfilein').click());
+$('bfilein').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const j=JSON.parse(await f.text()),d=j&&j.app==='cf-cubicacion'&&j.S;
+  if(!d||!Array.isArray(d.items)||!Array.isArray(d.photos)||!d.items.every(r=>r&&isFinite(r.v)&&isFinite(r.n))||!d.photos.every(q=>q&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(q.src)))throw 0;
+  const {sigE,sigR,cur,price,...c}=d;
+  if(S.items.length||S.photos.length){pend=c;$('bmsg').textContent=`Ahora tienes ${S.items.length} filas y ${S.photos.length} fotos. El respaldo trae ${c.items.length} filas y ${c.photos.length} fotos. ¿Reemplazar lo que tienes?`;$('bask').hidden=false}
+  else applyBackup(c);
+ }catch(_){toast('Ese archivo no es un respaldo de la calculadora')}
+});
+$('byes').addEventListener('click',()=>{const d=pend;askHide();if(d)applyBackup(d)});
+$('bno').addEventListener('click',askHide);
 
 const JSPDF='jspdf.umd.min.js';let lastPdf=null;
 let libP=null,logoP=null;
@@ -601,15 +562,13 @@ const pmsg=t=>{$('pmsg').textContent=t};
 $('share').addEventListener('click',async()=>{if(!lastPdf)return;try{await navigator.share({files:[lastPdf],title:lastPdf.name})}catch(e){}});
 $('pdf').addEventListener('click',async()=>{
  const L=S.items;if(!L.length){pmsg('Agrega al menos una pieza para generar el reporte.');return}
- const miss=['sigE','sigR'].filter(k=>!S[k]);
- if(miss.length){pmsg('Firma antes de generar el reporte…');await signFlow(miss)}
  const b=$('pdf');b.disabled=true;pmsg('Preparando reporte…');
  try{
   await loadLib();const logo=await loadLogo();
   const d=new Date(),pad=x=>String(x).padStart(2,'0'),key=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
   const n=S.rep&&S.rep.d===key?S.rep.n+1:1;
   const R={num:`CF-CUB-${key}-${pad(n)}`,fechaLarga:d.toLocaleDateString('es-NI',{day:'numeric',month:'long',year:'numeric'}),fecha:`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,hora:`${pad(d.getHours())}:${pad(d.getMinutes())}`,
-   proj:S.proj.trim(),elab:S.elab.trim(),obs:S.obs,recv:S.recv.trim(),rcargo:S.rcargo.trim(),photos:S.photos,sigE:S.sigE,sigR:S.sigR,cur:S.cur,precio:num(S.price),
+   proj:S.proj.trim(),elab:S.elab.trim(),obs:S.obs,ent:S.ent.trim(),ecargo:S.ecargo.trim(),recv:S.recv.trim(),rcargo:S.rcargo.trim(),photos:S.photos,
    items:L.map(it=>{const t=it.t?new Date(it.t):null;return{hora:t?`${pad(t.getHours())}:${pad(t.getMinutes())}`:'—',L:it.L||it.d,A:it.A||'',G:it.G||'',n:it.n,v:it.v}}),
    piezas:L.reduce((a,r)=>a+r.n,0),total:L.reduce((a,r)=>a+r.v,0)};
   const blob=buildReport(window.jspdf.jsPDF,R,logo).output('blob');
@@ -626,13 +585,16 @@ $('pdf').addEventListener('click',async()=>{
 
 const hot=window.claude?.hot;
 function snap(){hot?.snapshot?.(()=>({S,f:{l:$('l').value,a:$('a').value,g:$('g').value,n:$('n').value}}))}
+function fill(){
+ ['lu','au','gu','proj','elab','obs','ent','ecargo','recv','rcargo'].forEach(i=>$(i).value=S[i]);
+ renderPhotos();preview();renderList();
+}
 function start(d){
  let saved=null;try{saved=JSON.parse(localStorage.getItem('cf-cub2'))}catch(e){}
  S=Object.assign({},def,saved||{},d&&d.S?d.S:{});
- ['lu','au','gu','cur','price','proj','elab','obs','recv','rcargo'].forEach(i=>$(i).value=S[i]);nR();
- renderPhotos();sigDraw('sigE');sigDraw('sigR');nE();
+ fill();
  if(d&&d.f)Object.entries(d.f).forEach(([k,v])=>{if($(k))$(k).value=v});
- preview();renderList();
+ preview();
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
