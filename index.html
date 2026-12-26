@@ -65,10 +65,10 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
    <h2>Agregar pieza</h2>
    <div class="dim"><label>Largo<input id="l" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 4"></label>
     <label>Unidad<select id="lu"><option value="m">metros</option><option value="ft">pies</option><option value="vara">varas</option><option value="in">pulg</option><option value="cm">cm</option></select></label></div>
-   <div class="dim"><label>Ancho<input id="a" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 8"></label>
-    <label>Unidad<select id="au"><option value="in">pulg</option><option value="cm">cm</option><option value="m">metros</option></select></label></div>
-   <div class="dim"><label>Grosor<input id="g" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 2"></label>
-    <label>Unidad<select id="gu"><option value="in">pulg</option><option value="cm">cm</option><option value="m">metros</option></select></label></div>
+   <div class="dim"><label>Ancho<input id="a" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 0.20"></label>
+    <label>Unidad<select id="au"><option value="m">metros</option><option value="cm">cm</option><option value="in">pulg</option></select></label></div>
+   <div class="dim"><label>Grosor<input id="g" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 0.05"></label>
+    <label>Unidad<select id="gu"><option value="m">metros</option><option value="cm">cm</option><option value="in">pulg</option></select></label></div>
    <div class="row" style="margin-top:12px"><label>Cantidad de piezas<input id="n" type="number" inputmode="numeric" min="1" step="1" value="1"></label></div>
    <div class="preview" id="pv"></div>
    <button class="add" id="add">Agregar a la lista</button>
@@ -129,7 +129,7 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
  </style>
  <section class="card list">
   <div class="lh"><h2>Lista de piezas</h2>
-   <div class="acts"><button id="undo">Deshacer</button><button id="clear">Vaciar</button><button class="pri" id="copy">Copiar reporte</button></div>
+   <div class="acts"><button id="undo">Deshacer</button><button id="clear">Nueva cubicación</button><button class="pri" id="copy">Copiar reporte</button></div>
   </div>
   <div id="tbl"></div>
  </section>
@@ -139,8 +139,11 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
  .hint2{font-size:14px;color:var(--muted);margin:-4px 0 12px}
  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
  .ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
- .ph .im{position:relative;aspect-ratio:4/3;background:var(--line)}
- .ph .im img{width:100%;height:100%;object-fit:cover;display:block}
+ .ph .im{position:relative;overflow:hidden;background:var(--line)}
+ .ph .im img{position:absolute;max-width:none;display:block;user-select:none;-webkit-user-drag:none}
+ .ph .im.adj{touch-action:none;cursor:move;outline:3px solid var(--wood);outline-offset:-3px}
+ .ph .adjb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;font-weight:600;cursor:pointer}
+ .ph input[type=range]{padding:0;min-height:36px;accent-color:var(--wood)}
  .ph .rm{position:absolute;top:6px;right:6px;border:0;border-radius:999px;background:#000a;color:#fff;width:40px;height:40px;font-size:20px;cursor:pointer}
  .ph .f{padding:10px;display:grid;gap:8px}
  .ph .ll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -154,6 +157,11 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
  .pbtns button:first-child{background:var(--forest);border-color:var(--forest);color:#fff}
  .pbtns svg{width:26px;height:26px}
  .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+ .hi{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+ .hi div{flex:1;font-size:14px}
+ .hi small{display:block;color:var(--muted);font-size:13px}
+ .hi button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600;cursor:pointer}
+ #hist{max-height:340px;overflow:auto}
  .rh{font-size:15px;margin:0 0 8px;color:var(--wood2)}
  </style>
  <section class="card ev">
@@ -174,11 +182,13 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
  </section>
 
  <section class="card sg" id="resp">
-  <h2>Respaldo de datos</h2>
-  <p class="hint2">Guarda en un archivo las piezas, fotos y nombres, para pasarlos a otro teléfono o a la app. No borra nada.</p>
+  <h2>Cubicaciones anteriores</h2>
+  <p class="hint2">Al generar el PDF, la cubicación se guarda aquí y los campos quedan limpios para la siguiente. Toca “Abrir” para verla o corregirla.</p>
+  <div id="hist"></div>
+  <h2 style="margin-top:18px">Respaldo de datos</h2>
+  <p class="hint2">Guarda en un archivo la cubicación que tienes abierta, para pasarla a otro teléfono o a la app.</p>
   <div class="acts"><button type="button" id="bsave">Guardar respaldo</button><button type="button" id="bload">Cargar respaldo</button></div>
   <input type="file" id="bfilein" accept="*/*" hidden>
-  <div id="bask" hidden style="margin-top:12px"><p class="hint2" id="bmsg" style="margin:0 0 8px"></p><div class="acts"><button type="button" class="pri" id="byes">Reemplazar</button><button type="button" id="bno">Dejar lo que tengo</button></div></div>
  </section>
 
  <style>
@@ -221,7 +231,7 @@ input,select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1p
 <div class="toast" id="toast"></div>
 <div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:40;background:#12372a;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px #0005"><span style="flex:1">Instala la calculadora en tu teléfono</span><button id="instb" style="border:0;background:#f4f1ea;color:#12372a;font-weight:800;border-radius:10px;padding:10px 14px;min-height:44px">Instalar</button><button id="instx" aria-label="Cerrar" style="border:0;background:none;color:#fff;font-size:22px;width:40px;height:44px">×</button></div>
 <script>
-if('serviceWorker' in navigator&&!window.ChontalAndroid)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!window.ChontalAndroid&&!window.claude)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('inst').hidden=false});
 document.getElementById('instb').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;document.getElementById('inst').hidden=true};
 document.getElementById('instx').onclick=()=>document.getElementById('inst').hidden=true;
@@ -232,7 +242,7 @@ addEventListener('appinstalled',()=>document.getElementById('inst').hidden=true)
 {
 const $=i=>document.getElementById(i);
 const U={m:1,cm:.01,in:.0254,ft:.3048,vara:.8359},T={m:'m',cm:'cm',in:'"',ft:'pies',vara:'varas'};
-const def={lu:'m',au:'in',gu:'in',proj:'',elab:'',obs:'',ent:'',ecargo:'',recv:'',rcargo:'',rep:null,items:[],photos:[]};
+const def={lu:'m',au:'m',gu:'m',proj:'',elab:'',obs:'',ent:'',ecargo:'',recv:'',rcargo:'',rep:null,num:'',hid:0,items:[],photos:[]};
 let S=Object.assign({},def);
 let full=false;
 const save=()=>{try{localStorage.setItem('cf-cub2',JSON.stringify(S));full=false}catch(e){if(!full){full=true;toast('Sin espacio para guardar: quita una foto o guarda un respaldo')}}};
@@ -247,7 +257,7 @@ function calc(){
  if(!l||!a||!g)return null;
  return{d:`${$('l').value}${u(S.lu)} × ${$('a').value}${u(S.au)} × ${$('g').value}${u(S.gu)}`,n,v:l*U[S.lu]*a*U[S.au]*g*U[S.gu]*n,L:$('l').value+u(S.lu),A:$('a').value+u(S.au),G:$('g').value+u(S.gu),t:Date.now()};
 }
-function preview(){const c=calc();$('pv').innerHTML=c?`Esta entrada: <strong>${f3(c.v)} m³</strong>`:'Ingresa largo, ancho y grosor.'}
+function preview(){const c=calc();$('pv').innerHTML=c?`Esta entrada: <strong>${f3(c.v)} m³</strong>`+(num($('a').value)*U[S.au]>2||num($('g').value)*U[S.gu]>2?'<br><b style="color:var(--wood2)">Ancho o grosor mayor de 2 m: revisa la unidad.</b>':''):'Ingresa largo, ancho y grosor.'}
 function renderList(){
  const L=S.items,tot=L.reduce((s,r)=>s+r.v,0),cnt=L.reduce((s,r)=>s+r.n,0);
  $('tbl').innerHTML=L.length?`<table><thead><tr><th>#</th><th>Largo × ancho × grosor</th><th class="n">Cant.</th><th class="n">m³</th><th></th></tr></thead><tbody>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.d)}</td><td class="n">${r.n}</td><td class="n">${f3(r.v)}</td><td><button class="x" data-i="${i}" aria-label="Quitar fila ${i+1}">×</button></td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>Total</td><td class="n">${cnt}</td><td class="n">${f3(tot)}</td><td></td></tr></tfoot></table>`:'<div class="empty">Aún no hay piezas. Ingresa las medidas y toca “Agregar”.</div>';
@@ -262,15 +272,16 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTi
 ['proj','elab','obs','ent','ecargo','recv','rcargo'].forEach(i=>$(i).addEventListener('input',e=>{S[i]=e.target.value;renderList()}));
 $('add').addEventListener('click',()=>{
  const c=calc();if(!c){toast('Faltan medidas');return}
- S.items.push(c);$('l').value='';$('n').value=1;preview();renderList();toast(`Agregado: ${f3(c.v)} m³`);$('l').focus();
+ S.items.push(c);['l','a','g'].forEach(i=>$(i).value='');$('n').value=1;$('share').hidden=true;pmsg('');preview();renderList();toast(`Agregado: ${f3(c.v)} m³`);$('l').focus();
 });
 $('tbl').addEventListener('click',e=>{const b=e.target.closest('.x');if(b){S.items.splice(+b.dataset.i,1);renderList()}});
 $('undo').addEventListener('click',()=>{if(S.items.length){S.items.pop();renderList();toast('Última pieza quitada')}else toast('Nada que deshacer')});
 let armed=0;
-$('clear').addEventListener('click',e=>{
- if(!S.items.length)return;
- if(!armed){armed=1;e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{armed=0;e.target.textContent='Vaciar'},3000);return}
- armed=0;e.target.textContent='Vaciar';S.items=[];renderList();toast('Lista vaciada');
+$('clear').addEventListener('click',async e=>{
+ if(!hasData()){clean();toast('Lista para una nueva cubicación');return}
+ if(!armed){armed=1;e.target.textContent='¿Empezar otra? Toca de nuevo';setTimeout(()=>{armed=0;e.target.textContent='Nueva cubicación'},3000);return}
+ armed=0;e.target.textContent='Nueva cubicación';
+ try{await archive();clean();toast('Listo. La anterior quedó guardada abajo')}catch(_){toast('No se pudo archivar: no se borró nada')}
 });
 $('copy').addEventListener('click',async()=>{
  const L=S.items;if(!L.length){toast('No hay piezas que copiar');return}
@@ -329,11 +340,14 @@ function buildReport(jsPDF,R,logo){
  function sect(t,yy){font('bold',9.5);col(FOREST);doc.text(t,M,yy);col(WOOD,'d');doc.setLineWidth(0.5);doc.line(M,yy+1.5,M+16,yy+1.5);return yy+5.5}
 
  // Encabezado
+ function head(){
  if(logo)doc.addImage(logo,'PNG',M,8,34,34*303/450);
  font('bold',14);col(FOREST);doc.text('REPORTE DE CUBICACIÓN',W-M,15,{align:'right'});
  font('normal',9.5);col(WOOD);sup('Madera en metros cúbicos (m³)',W-M,20.5,'right');
  font('normal',8.5);col(MUTED);doc.text(`N.º ${R.num}`,W-M,26,{align:'right'});doc.text(R.fechaLarga,W-M,30.5,{align:'right'});
  col(FOREST,'f');doc.rect(M,34.5,CW,1.2,'F');col(WOOD,'f');doc.rect(M,36.6,CW,0.45,'F');
+ }
+ head();
  let y=40;
 
  // Datos generales
@@ -352,19 +366,31 @@ function buildReport(jsPDF,R,logo){
  const ph=(R.photos||[]).filter(f=>f&&f.src).slice(0,4);
  const SIGTOP=H-14-35;
  const Hsum=5.5+16+4,Hobs=5.5+obsL.length*3.7+1.5+nota.length*3.1+3;
- let imgH=30;
- const Hph=()=>ph.length?5.5+imgH+14+3:0;
- const n=R.items.length;
+ const n=R.items.length,CAP=14.5,A=ph.length?ph[0].w/ph[0].h:4/3;
+ // Mejor acomodo de las fotos en un alto dado: el que las deja más grandes
+ const best=(hh,maxC)=>{let b=null;for(let c=1;c<=Math.min(ph.length,maxC);c++){const rows=Math.ceil(ph.length/c),cw=(CW-4*(c-1))/c,w=Math.min(cw,(hh/rows-CAP)*A);if(!b||w>b.w+.5)b={c,rows,w,h:w/A}}return b};
  const opts=[[6.2,1,8.5],[5.2,1,8],[4.4,1,7.2],[5.2,2,7.6],[4.4,2,7],[3.7,2,6.4],[3.2,2,5.8]];
- let pick=null;
- for(let pass=0;pass<2&&!pick;pass++){
-  const avail=SIGTOP-4-y-5.5-6.5-7-Hsum-Hobs-Hph();
-  pick=opts.find(([rh,c])=>Math.ceil(n/c)*rh<=avail)||null;
-  if(!pick)imgH=20;
+ const room=SIGTOP-4-y-5.5-6.5-10-Hsum-Hobs,tH=([h,c])=>Math.ceil(n/c)*h;
+ let pick=null,lay=null;
+ if(ph.length)for(const min of [[0,90,70,54,42][ph.length],42]){for(const o of opts.slice(0,5)){const b=best(room-tH(o)-5.5-3,4);if(b&&b.w>=min){pick=o;lay=b;break}}if(lay)break}
+ const extra=ph.length>0&&!lay; // si no caben de buen tamaño, van grandes en una segunda hoja
+ if(!pick)pick=opts.find(o=>tH(o)<=room)||opts[opts.length-1];
+ const [rh,nc,fs]=pick,pages=extra?2:1;
+ function drawPhotos(b,y0){
+  const tw=Math.max(b.w,42),gp=b.c>1?Math.min(8,(CW-b.c*tw)/(b.c-1)):0;
+  ph.forEach((f,i)=>{
+   const rw=Math.floor(i/b.c),inRow=Math.min(b.c,ph.length-rw*b.c),x=M+(CW-(inRow*tw+gp*(inRow-1)))/2+(i%b.c)*(tw+gp),yy=y0+rw*(b.h+CAP),px=x+(tw-b.w)/2;
+   try{doc.addImage(f.src,'JPEG',px,yy,b.w,b.h)}catch(e){}
+   col(FOREST,'d');doc.setLineWidth(0.4);doc.rect(px,yy,b.w,b.h,'S');
+   font('bold',7.2);col(INK);doc.text(fit(`Foto ${i+1}${f.cap?' · '+f.cap:''}`,tw),x,yy+b.h+3.6);
+   font('normal',6.6);
+   const la=parseFloat(f.lat),lo=parseFloat(f.lon),hasU=f.E&&f.N;
+   if(hasU){const t=fit(`E ${f.E}   N ${f.N}`,tw);if(isFinite(la)&&isFinite(lo)){col(LEAF);doc.textWithLink(t,x,yy+b.h+6.8,{url:`https://www.google.com/maps?q=${la},${lo}`})}else{col(INK);doc.text(t,x,yy+b.h+6.8)}}
+   else{col(MUTED);doc.text('Coordenadas no indicadas',x,yy+b.h+6.8)}
+   col(MUTED);doc.text(fit(`${hasU?'UTM '+(f.zone||'')+' WGS84 · ':''}${f.alt!==''&&f.alt!=null?'Elev. '+f.alt+' msnm':'Elev. no indicada'}`,tw),x,yy+b.h+9.9);
+   doc.text(fit(f.dt?`Tomada: ${f.dt}`:'Fecha de toma no disponible',tw),x,yy+b.h+13);
+  });
  }
- if(!pick)pick=opts[opts.length-1];
- const [rh,nc,fs]=pick;
- if(ph.length&&imgH===30){const left=SIGTOP-4-y-5.5-6.5-7-Hsum-Hobs-Hph()-Math.ceil(n/nc)*rh;if(left>0)imgH+=Math.min(22,left*.8)}
 
  // Tabla
  y=sect('1. Detalle de piezas cubicadas',y);
@@ -412,24 +438,7 @@ function buildReport(jsPDF,R,logo){
  y+=3;
 
  // Evidencia fotográfica
- if(ph.length){
-  y=sect('4. Evidencia fotográfica',y);
-  const pw=(CW-9)/4;
-  ph.forEach((f,i)=>{
-   const x=M+i*(pw+3);
-   col(PALE,'f');doc.rect(x,y,pw,imgH,'F');
-   const r=Math.min(pw/f.w,imgH/f.h),iw=f.w*r,ih=f.h*r;
-   try{doc.addImage(f.src,'JPEG',x+(pw-iw)/2,y+(imgH-ih)/2,iw,ih)}catch(e){}
-   col(LINE,'d');doc.setLineWidth(0.25);doc.rect(x,y,pw,imgH,'S');
-   font('bold',7.2);col(INK);doc.text(fit(`Foto ${i+1}${f.cap?' · '+f.cap:''}`,pw),x,y+imgH+3.6);
-   font('normal',6.6);
-   const la=parseFloat(f.lat),lo=parseFloat(f.lon),hasU=f.E&&f.N;
-   if(hasU){const t=`E ${f.E}   N ${f.N}`;if(isFinite(la)&&isFinite(lo)){col(LEAF);doc.textWithLink(fit(t,pw),x,y+imgH+6.9,{url:`https://www.google.com/maps?q=${la},${lo}`})}else{col(INK);doc.text(fit(t,pw),x,y+imgH+6.9)}}
-   else{col(MUTED);doc.text('Coordenadas no indicadas',x,y+imgH+6.9)}
-   col(MUTED);doc.text(fit(`${hasU?'UTM '+(f.zone||'')+' WGS84 · ':''}${f.alt!==''&&f.alt!=null?'Elev. '+f.alt+' msnm':'Elev. no indicada'}`,pw),x,y+imgH+10.1);
-   doc.text(fit(f.dt?`Tomada: ${f.dt}`:'Fecha de toma no disponible',pw),x,y+imgH+13.3);
-  });
- }
+ if(lay){y=sect('4. Evidencia fotográfica',y);drawPhotos(lay,y)}
 
  // Entrega y recepción: la firma se hace a mano en el impreso
  const sw=82,sy=SIGTOP;
@@ -444,11 +453,15 @@ function buildReport(jsPDF,R,logo){
  });
 
  // Pie
+ const foot=pg=>{
  col(LINE,'d');doc.setLineWidth(0.3);doc.line(M,H-12,W-M,H-12);
  font('bold',7.5);col(FOREST);doc.text('CHONTAL FOREST',M,H-7.5);
  const wcf=doc.getTextWidth('CHONTAL FOREST');
  font('normal',7.5);col(MUTED);doc.text('· Su mejor opción para gestionar el medio',M+wcf+2,H-7.5);
- doc.text(`${R.num} · Página 1 de 1`,W-M,H-7.5,{align:'right'});
+ doc.text(`${R.num} · Página ${pg} de ${pages}`,W-M,H-7.5,{align:'right'});
+ };
+ foot(1);
+ if(extra){doc.addPage();head();y=sect('4. Evidencia fotográfica',45);drawPhotos(best(H-16-y,2),y);foot(2)}
  return doc;
 }
 /*PDFGEN-END*/
@@ -499,9 +512,21 @@ function shrink(file){
   im.onload=()=>{const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',.72),w,h})};
   im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u});
 }
+/* Encuadre: la foto siempre llena el marco; z acerca, fx/fy es el punto central. Pantalla y PDF usan la misma cuenta. */
+const frameA=P=>P.filter(f=>f.h>f.w).length*2>P.length?3/4:4/3;
+function geo(f,A){
+ const H=1/A,z=Math.min(4,Math.max(1,+f.z||1)),k=Math.max(1/f.w,H/f.h)*z,w=f.w*k,h=f.h*k,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+ return{w,h,x:cl(.5-(f.fx??.5)*w,1-w,0),y:cl(H/2-(f.fy??.5)*h,H-h,0),H};
+}
+const imCss=(f,A)=>{const g=geo(f,A);return`width:${g.w*100}%;height:${g.h/g.H*100}%;left:${g.x*100}%;top:${g.y/g.H*100}%`};
+const cropAll=async P=>{const A=frameA(P),o=[];for(const f of P)o.push(await new Promise(ok=>{const im=new Image();im.onload=()=>{
+ const g=geo(f,A),sw=im.naturalWidth/g.w,sh=im.naturalHeight*g.H/g.h,W=Math.round(Math.min(1300,Math.max(700,sw))),c=document.createElement('canvas');c.width=W;c.height=Math.round(W/A);
+ c.getContext('2d').drawImage(im,-g.x*sw,-g.y/g.h*im.naturalHeight,sw,sh,0,0,c.width,c.height);ok({...f,src:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};im.onerror=()=>ok({...f,src:''});im.src=f.src}));return o};
+let adj=-1;
 function renderPhotos(){
  const P=S.photos;P.forEach(fixUTM);
- $('photos').innerHTML=P.map((f,i)=>`<div class="ph"><div class="im"><img src="${f.src}" alt="Foto ${i+1}"><button class="rm" data-rm="${i}" aria-label="Quitar foto ${i+1}">×</button></div><div class="f">
+ $('photos').innerHTML=P.map((f,i)=>`<div class="ph"><div class="im${adj===i?' adj':''}" data-im="${i}" style="aspect-ratio:${frameA(P)}"><img src="${f.src}" alt="Foto ${i+1}" draggable="false" style="${imCss(f,frameA(P))}"><button class="rm" data-rm="${i}" aria-label="Quitar foto ${i+1}">×</button></div><div class="f">
+  <button type="button" class="adjb" data-adj="${i}">${adj===i?'Listo':'Ajustar encuadre'}</button>${adj===i?`<label>Acercar (arrastra la foto para moverla)<input type="range" data-z="${i}" min="1" max="4" step="0.05" value="${+f.z||1}"></label>`:''}
   <input data-k="cap" data-i="${i}" type="text" placeholder="Descripción de la foto ${i+1}" value="${esc(f.cap||'')}">
   <div class="ll"><label>Zona UTM<input data-k="zone" data-i="${i}" type="text" placeholder="16N" value="${esc(f.zone||'')}"></label><label>Elevación (m)<input data-k="alt" data-i="${i}" type="text" inputmode="decimal" placeholder="msnm" value="${esc(f.alt||'')}"></label></div>
   <div class="ll"><label>Este (E)<input data-k="E" data-i="${i}" type="text" inputmode="decimal" placeholder="Ej. 712345" value="${esc(f.E||'')}"></label><label>Norte (N)<input data-k="N" data-i="${i}" type="text" inputmode="decimal" placeholder="Ej. 1547890" value="${esc(f.N||'')}"></label></div>
@@ -510,12 +535,18 @@ function renderPhotos(){
 $('photos').addEventListener('click',e=>{
  if(e.target.closest('#bcam'))$('pcam').click();
  if(e.target.closest('#bfile'))$('pfile').click();
- const r=e.target.closest('[data-rm]');if(r){S.photos.splice(+r.dataset.rm,1);renderPhotos();save();snap()}
+ const r=e.target.closest('[data-rm]');if(r){S.photos.splice(+r.dataset.rm,1);adj=-1;renderPhotos();save();snap()}
  const gb=e.target.closest('[data-geo]');if(gb){const i=+gb.dataset.geo;gb.textContent='Obteniendo ubicación…';gb.disabled=true;
   navigator.geolocation.getCurrentPosition(p=>{setLL(S.photos[i],p.coords.latitude,p.coords.longitude,p.coords.altitude);S.photos[i].gps=false;renderPhotos();save();toast(`Ubicación lista (±${Math.round(p.coords.accuracy)} m)`)},
    er=>{gb.disabled=false;gb.textContent='📍 Usar mi ubicación actual';toast(er.code===1?'Permite el acceso a la ubicación':'No se pudo obtener la ubicación')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
 });
-$('photos').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){const f=S.photos[+t.dataset.i];f[t.dataset.k]=t.value.trim();if(/^(zone|E|N)$/.test(t.dataset.k)){const ll=fromUTM(f.zone,f.E,f.N);f.lat=ll?ll.lat:'';f.lon=ll?ll.lon:''}save();snap()}});
+const reCss=i=>{const m=document.querySelector(`[data-im="${i}"] img`);if(m)m.style.cssText=imCss(S.photos[i],frameA(S.photos))};
+$('photos').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(b){const i=+b.dataset.adj;adj=adj===i?-1:i;renderPhotos();save();snap()}});
+let drag=null;
+$('photos').addEventListener('pointerdown',e=>{const m=e.target.closest('.im.adj');if(!m||e.target.closest('button'))return;const i=+m.dataset.im,A=frameA(S.photos),g=geo(S.photos[i],A);drag={i,g,x:e.clientX,y:e.clientY,W:m.clientWidth};m.setPointerCapture(e.pointerId);e.preventDefault()});
+$('photos').addEventListener('pointermove',e=>{if(!drag)return;const{i,g,W}=drag,cl=(v,a)=>Math.min(0,Math.max(a,v)),x=cl(g.x+(e.clientX-drag.x)/W,1-g.w),y=cl(g.y+(e.clientY-drag.y)/W,g.H-g.h),f=S.photos[i];f.fx=(.5-x)/g.w;f.fy=(g.H/2-y)/g.h;reCss(i)});
+['pointerup','pointercancel'].forEach(k=>$('photos').addEventListener(k,()=>{if(drag){drag=null;save();snap()}}));
+$('photos').addEventListener('input',e=>{const t=e.target;if(t.dataset.z){const f=S.photos[+t.dataset.z];f.z=+t.value;reCss(+t.dataset.z);save();snap();return}if(t.dataset.k){const f=S.photos[+t.dataset.i];f[t.dataset.k]=t.value.trim();if(/^(zone|E|N)$/.test(t.dataset.k)){const ll=fromUTM(f.zone,f.E,f.N);f.lat=ll?ll.lat:'';f.lon=ll?ll.lon:''}save();snap()}});
 const onPick=async e=>{
  const fs=[...e.target.files].slice(0,4-S.photos.length);e.target.value='';
  for(const f of fs){
@@ -532,27 +563,47 @@ const onPick=async e=>{
 $('pfile').addEventListener('change',onPick);$('pcam').addEventListener('change',onPick);
 
 /* ---- respaldo ---- */
-let pend=null;
-const applyBackup=d=>{S=Object.assign({},def,d);fill();save();toast(`Respaldo cargado: ${S.items.length} filas`)};
-const askHide=()=>{pend=null;$('bask').hidden=true};
+const hasData=()=>!!(S.items.length||S.photos.length||['proj','elab','obs','ent','ecargo','recv','rcargo'].some(k=>S[k].trim()));
+let dbP=null;
+const db=()=>dbP||(dbP=new Promise((ok,ko)=>{const q=indexedDB.open('cf-cubicaciones',1);q.onupgradeneeded=()=>q.result.createObjectStore('h',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>{dbP=null;ko(q.error)}}));
+const tx=async(m,f)=>{const d=await db();return new Promise((ok,ko)=>{const t=d.transaction('h',m),q=f(t.objectStore('h'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ko(t.error)})};
+async function archive(){
+ if(!hasData())return;
+ const id=S.hid||Date.now(),c=JSON.parse(JSON.stringify(S));c.hid=id;
+ await tx('readwrite',o=>o.put({id,num:S.num,proj:S.proj,t:Date.now(),n:S.items.reduce((a,x)=>a+x.n,0),v:S.items.reduce((a,x)=>a+x.v,0),S:c}));
+ S.hid=id;renderHist();
+}
+function clean(){S=Object.assign({},def,{items:[],photos:[],rep:S.rep,um:1});['l','a','g'].forEach(i=>$(i).value='');$('n').value=1;fill();snap()}
+async function renderHist(){
+ let L=[];try{L=await tx('readonly',o=>o.getAll())}catch(e){}
+ $('hist').innerHTML=L.sort((a,b)=>b.t-a.t).map(h=>`<div class="hi"><div>${esc(h.num||'Sin PDF')}<small>${new Date(h.t).toLocaleString('es-NI',{dateStyle:'short',timeStyle:'short'})}${h.proj?' · '+esc(h.proj):''}</small><small>${h.n} piezas · ${f3(h.v)} m³</small></div><button type="button" data-h="${h.id}">Abrir</button></div>`).join('')||'<div class="hint2" style="margin:0">Todavía no hay cubicaciones guardadas.</div>';
+}
+async function openState(d){
+ const had=hasData();await archive();
+ const rep=S.rep||d.rep||null;S=Object.assign({},def,d,{rep});if(!d.um)S.lu=S.au=S.gu='m';S.um=1;
+ $('share').hidden=true;pmsg('');fill();snap();toast(had?'Abierta. La que tenías quedó en anteriores':`Abierta: ${S.items.length} filas`);scrollTo({top:0,behavior:'smooth'});
+}
+$('hist').addEventListener('click',async e=>{const b=e.target.closest('[data-h]');if(!b)return;
+ try{const id=+b.dataset.h;if(S.hid===id){toast('Ya la tienes abierta');return}const h=await tx('readonly',o=>o.get(id));if(h)await openState(h.S)}catch(_){toast('No se pudo abrir. No se borró nada')}});
 $('bsave').addEventListener('click',()=>{
- const {sigE,sigR,cur,price,...d}=S,b=new Blob([JSON.stringify({app:'cf-cubicacion',v:1,S:d})],{type:'application/json'}),t=new Date(),p2=x=>String(x).padStart(2,'0');
- const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Respaldo cubicacion ${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())} ${p2(t.getHours())}${p2(t.getMinutes())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ if(!hasData()){toast('Abre primero la cubicación que quieres respaldar');return}
+ const {sigE,sigR,cur,price,hid,...d}=S,b=new Blob([JSON.stringify({app:'cf-cubicacion',v:1,S:d})],{type:'application/json'}),t=new Date(),p2=x=>String(x).padStart(2,'0');
+ deliver(b,`Respaldo cubicacion ${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())} ${p2(t.getHours())}${p2(t.getMinutes())}.json`).catch(()=>toast('No se pudo guardar el respaldo'));
 });
 $('bload').addEventListener('click',()=>$('bfilein').click());
 $('bfilein').addEventListener('change',async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
   const j=JSON.parse(await f.text()),d=j&&j.app==='cf-cubicacion'&&j.S;
-  if(!d||!Array.isArray(d.items)||!Array.isArray(d.photos)||!d.items.every(r=>r&&isFinite(r.v)&&isFinite(r.n))||!d.photos.every(q=>q&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(q.src)))throw 0;
-  const {sigE,sigR,cur,price,...c}=d;
-  if(S.items.length||S.photos.length){pend=c;$('bmsg').textContent=`Ahora tienes ${S.items.length} filas y ${S.photos.length} fotos. El respaldo trae ${c.items.length} filas y ${c.photos.length} fotos. ¿Reemplazar lo que tienes?`;$('bask').hidden=false}
-  else applyBackup(c);
+  if(!d||!Array.isArray(d.items)||!Array.isArray(d.photos)||!d.items.every(r=>r&&isFinite(r.v)&&isFinite(r.n))||!d.photos.every(q=>q&&q.w>0&&q.h>0&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(q.src)))throw 0;
+  const {sigE,sigR,cur,price,hid,...c}=d;await openState(c);
  }catch(_){toast('Ese archivo no es un respaldo de la calculadora')}
 });
-$('byes').addEventListener('click',()=>{const d=pend;askHide();if(d)applyBackup(d)});
-$('bno').addEventListener('click',askHide);
-
+/* Dentro de Claude las descargas van por su propio permiso; en la app y en la web, por enlace */
+async function deliver(blob,name){
+ if(window.claude?.use){const dl=await window.claude.use('downloads');if(!dl){const e=new Error('dl');e.code='host_unavailable';throw e}await dl.save({filename:name,data:blob});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
 const JSPDF='jspdf.umd.min.js';let lastPdf=null;
 let libP=null,logoP=null;
 const loadLib=()=>libP||(libP=new Promise((ok,ko)=>{if(window.jspdf)return ok();const sc=document.createElement('script');sc.src=JSPDF;sc.onload=()=>ok();sc.onerror=()=>{libP=null;ko(new Error('lib'))};document.head.appendChild(sc)}));
@@ -567,16 +618,20 @@ $('pdf').addEventListener('click',async()=>{
   await loadLib();const logo=await loadLogo();
   const d=new Date(),pad=x=>String(x).padStart(2,'0'),key=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
   const n=S.rep&&S.rep.d===key?S.rep.n+1:1;
-  const R={num:`CF-CUB-${key}-${pad(n)}`,fechaLarga:d.toLocaleDateString('es-NI',{day:'numeric',month:'long',year:'numeric'}),fecha:`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,hora:`${pad(d.getHours())}:${pad(d.getMinutes())}`,
-   proj:S.proj.trim(),elab:S.elab.trim(),obs:S.obs,ent:S.ent.trim(),ecargo:S.ecargo.trim(),recv:S.recv.trim(),rcargo:S.rcargo.trim(),photos:S.photos,
+  const R={num:S.num||`CF-CUB-${key}-${pad(n)}`,fechaLarga:d.toLocaleDateString('es-NI',{day:'numeric',month:'long',year:'numeric'}),fecha:`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,hora:`${pad(d.getHours())}:${pad(d.getMinutes())}`,
+   proj:S.proj.trim(),elab:S.elab.trim(),obs:S.obs,ent:S.ent.trim(),ecargo:S.ecargo.trim(),recv:S.recv.trim(),rcargo:S.rcargo.trim(),photos:await cropAll(S.photos),
    items:L.map(it=>{const t=it.t?new Date(it.t):null;return{hora:t?`${pad(t.getHours())}:${pad(t.getMinutes())}`:'—',L:it.L||it.d,A:it.A||'',G:it.G||'',n:it.n,v:it.v}}),
    piezas:L.reduce((a,r)=>a+r.n,0),total:L.reduce((a,r)=>a+r.v,0)};
   const blob=buildReport(window.jspdf.jsPDF,R,logo).output('blob');
   const fname=`Reporte de cubicacion ${R.num}.pdf`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  await deliver(blob,fname);
   lastPdf=new File([blob],fname,{type:'application/pdf'});
-  $('share').hidden=!(navigator.canShare&&navigator.canShare({files:[lastPdf]}));
-  S.rep={d:key,n};save();snap();pmsg(`Reporte ${R.num} descargado.`);
+  const canS=!window.claude&&!!(navigator.canShare&&navigator.canShare({files:[lastPdf]}));
+  if(!S.num)S.rep={d:key,n};
+  S.num=R.num;save();
+  try{await archive();clean();pmsg(`Reporte ${R.num} listo. Los campos quedaron limpios para la siguiente.`)}
+  catch(_){pmsg(`Reporte ${R.num} listo. No se pudo archivar, así que no se borraron los datos.`)}
+  $('share').hidden=!canS;
  }catch(e){
   const c=e&&e.code;
   pmsg(c==='declined'?'Descarga cancelada.':c==='host_unavailable'?'Esta app no puede guardar archivos. Abre la calculadora en el navegador o en una computadora.':c==='rate_limited'?'Hay una descarga pendiente. Intenta de nuevo en un momento.':e&&e.message==='lib'?'No se pudo cargar el generador de PDF. Revisa tu conexión e intenta otra vez.':'No se pudo generar el reporte. Intenta otra vez.');
@@ -591,10 +646,10 @@ function fill(){
 }
 function start(d){
  let saved=null;try{saved=JSON.parse(localStorage.getItem('cf-cub2'))}catch(e){}
- S=Object.assign({},def,saved||{},d&&d.S?d.S:{});
+ const src=Object.assign({},saved||{},d&&d.S?d.S:{});S=Object.assign({},def,src);if(!src.um){S.lu=S.au=S.gu='m';S.um=1}
  fill();
  if(d&&d.f)Object.entries(d.f).forEach(([k,v])=>{if($(k))$(k).value=v});
- preview();
+ preview();renderHist();
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
